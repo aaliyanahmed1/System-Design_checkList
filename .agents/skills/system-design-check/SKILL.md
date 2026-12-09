@@ -5,7 +5,7 @@ description: Use the general engineering guide to plan or review system design, 
 
 # System design check
 
-Use [System Design and Software Engineering Guide](../../../System%20Design%20and%20SE%20Guide.md) as a reference while planning, implementing, or reviewing relevant engineering work. It is a checklist of questions, not a required stack or a claim about any particular project.
+Use [System Design and Software Engineering Guide](../../../System%20Design%20and%20SE%20Guide.md) as a reference while planning, implementing, or reviewing relevant engineering work. Its detailed-chapter index links to individual explanations for every checklist term. Read the relevant chapter entries before using a quick-reference table row. The material is a guide, not a required stack or a claim about any particular project.
 
 ## When to use
 
@@ -18,11 +18,11 @@ For a narrow edit, read only the relevant guide sections and keep the response p
 ## Procedure
 
 1. **Define scope.** State the operation, users, data, dependencies, and environments affected. Identify assumptions and open questions without inventing system behavior.
-2. **Select controls.** Open the relevant guide sections. Mark controls applicable, not applicable with a reason, or not verified. Do not add technologies merely because they appear in the guide.
+2. **Select controls.** Open the relevant detailed chapters and read the term entries needed for the task. Mark controls applicable, not applicable with a reason, or not verified. Do not add technologies merely because they appear in the guide.
 3. **Collect evidence.** Inspect the actual code, configuration, tests, and available operational behavior. A framework capability or a design document alone does not prove a control is active.
 4. **Check normal and failure behavior.** Choose tests for valid input, boundaries, denied access, dependency failure, concurrency, and recovery according to the risk of the change.
 5. **Implement or report.** For requested implementation, make the smallest scoped change and run the available checks. For a review, rank observed gaps by plausible impact and give a concrete verification step for each.
-6. **Summarize accurately.** Separate verified facts, recommendations, and unknowns. State which checks ran, what passed, and what could not be checked.
+6. **Summarize accurately.** Separate verified facts, recommendations, and unknowns. State which checks ran, what passed, and what could not be checked. Link to the relevant term explanation when it helps a reader understand a recommendation.
 
 ## Finding format
 

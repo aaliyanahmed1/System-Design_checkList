@@ -2,6 +2,26 @@
 
 A reusable engineering reference for planning, implementing, reviewing, and operating software systems. Apply only the controls relevant to the system and task. A listed practice is a review prompt, not a claim that every product needs that technology.
 
+**Start with the detailed chapters below.** Each checklist term has its own explanation, a practical way to apply it, and a way to check it. The tables later in this file are a quick reference after reading the relevant chapter.
+
+## Detailed term-by-term chapters
+
+1. [Identity, access, and account security](reference/01-identity.md) — credentials, sessions, permissions, and tenant isolation.
+2. [Web and application security](reference/02-web-security.md) — browser protections, input boundaries, injection, and privacy.
+3. [API and HTTP contracts](reference/03-api-http.md) — methods, status codes, schemas, compatibility, and webhooks.
+4. [Reliability and distributed work](reference/04-reliability.md) — deadlines, retries, idempotency, queues, and concurrency.
+5. [Data stores and schemas](reference/05-data.md) — constraints, transactions, indexes, migrations, and recovery.
+6. [Caching and delivery](reference/06-caching-delivery.md) — freshness, privacy, proxies, media, and network behavior.
+7. [Deployment and operations](reference/07-deployment-operations.md) — releases, scaling, SLOs, incidents, and disaster recovery.
+8. [Observability and performance](reference/08-observability-performance.md) — logs, metrics, traces, profiling, and budgets.
+9. [Git and code quality](reference/09-git-quality.md) — review, version control, typing, configuration, and releases.
+10. [Testing and security verification](reference/10-testing.md) — test layers, fixtures, scanning, and penetration tests.
+11. [Browser UI and accessibility](reference/11-browser-ui.md) — interaction states, device support, performance, and localization.
+12. [Communications and payments](reference/12-commercial.md) — messaging, billing, provider callbacks, and privacy.
+13. [AI and model systems](reference/13-ai-models.md) — evaluation, retrieval, provenance, cost, and prompt injection.
+
+The chapters cover all **297 term entries** in the quick-reference tables, including concepts that recur in more than one context. Their further-reading links point to primary standards and maintainers' documentation. The explanations are paraphrased engineering guidance; product-specific legal or compliance obligations require separate review.
+
 ## How to use this guide
 
 1. Identify the system boundary, data handled, users, and deployment model.
@@ -38,6 +58,23 @@ The [requested Python standard](https://github.com/mateothegreat/codestandards/b
 For public Python functions, document purpose and meaningful Args, Returns, Raises, and Example sections. Keep tests deterministic and independent of live services. Use profiling and representative inputs before optimizing.
 
 **Python review checks:** run the formatter, linter, type checker, and relevant tests configured by the repository. Check that public boundaries validate input, exceptions identify the failed operation without exposing secrets, resource cleanup is explicit, and tests cover a normal case, a boundary case, and a failure. Use the project's supported Python version and dependency policy when they differ from the linked reference.
+
+## Worked review example
+
+Suppose an API accepts a document and starts a background conversion. A focused review would trace the same user action through several chapters:
+
+1. **Identity:** authenticate the caller and authorize the target account before accepting the document.
+2. **Security:** validate size, decoded format, and processing budget; use a generated storage key.
+3. **API:** document the accepted request, `202` response, job URL, and stable error responses.
+4. **Reliability:** persist the job before acknowledging it; make duplicate submissions and worker retries safe.
+5. **Data:** enforce ownership and state transitions in storage, including cleanup after cancellation.
+6. **Observability:** carry a request ID to the worker and measure queue age, failure, and completion time.
+7. **Testing:** check a valid file, malformed file, another account's job, duplicate submission, and worker failure.
+8. **Operations:** verify deployment, rollback, retention, and a runbook for a stuck queue.
+
+This is a worked method, not a required architecture. Skip steps that are genuinely outside the scoped system and record why.
+
+## Quick-reference tables
 
 ## Identity, access, and account security
 
@@ -175,7 +212,7 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Graceful degradation and fallbacks | Define reduced-capability modes and surface them honestly; never report a fallback as the primary service. |
 | Back pressure | Bound concurrent work, queues, memory, and admission; reject early when saturated. |
 | Throttling | Enforce quotas atomically in shared storage at an identified trust boundary. |
-| Debouncing | Coalesce rapid client edits before sending expensive renders; preserve latest value. |
+| Debouncing | Coalesce rapid client changes before expensive requests; preserve the latest value. |
 | Message queues | Use durable queue for long-running tasks, retries, and dead-letter handling. |
 | Background jobs | Run long work outside the request when latency/deployment budgets require it. |
 | Cron jobs | Make scheduled tasks idempotent, monitored, and timezone-explicit. |
@@ -258,7 +295,7 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Image optimization | Resize only within product quality bounds; cap pixels and format, test perceptual quality. |
 | Video streaming | Use adaptive segments, range requests, and storage/CDN policy for actual video products. |
 | Compression (gzip/Brotli) | Enable at edge for text/JSON; avoid recompressing already compressed images. |
-| Edge computing | Put small low-latency tasks at edge; keep GPU inference near required hardware/data. |
+| Edge computing | Put suitable low-latency work near users; account for data locality, runtime limits, and consistency. |
 | Serverless functions | Check cold starts, timeout, memory, concurrency, and ephemeral filesystem limits. |
 | Cold starts | Measure first request separately from warm p50/p95; prewarm or queue if product SLA needs it. |
 | Reverse proxies | Trust forwarding headers only from configured proxies and set request body limits at ingress. |
@@ -387,14 +424,14 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Term | Best practice |
 | --- | --- |
 | Automated testing | Test new logic with repeatable, isolated fixtures and CI execution. |
-| Unit tests | Exercise pure logic, boundaries, and failures without network/GPU side effects. |
+| Unit tests | Exercise pure logic, boundaries, and failures without live external side effects. |
 | Integration tests | Test API/storage/provider contracts with controlled dependencies and realistic errors. |
 | End-to-end tests | Cover a critical user journey in a production-like environment. |
-| Smoke tests | Run a small post-deploy check on health, render, and failure response. |
+| Smoke tests | Run a small post-deploy check on health, a critical success path, and a failure response. |
 | Regression testing | Add a test that fails before each bug fix and passes after. |
 | Test-driven development (TDD) | Specify observable behavior before implementation where it clarifies design. |
 | Code coverage | Measure meaningful branches and high-risk paths; do not treat percentage as quality. |
-| Mocking | Mock external clocks/network/GPU boundaries, not the logic under test. |
+| Mocking | Mock external clocks, network, or provider boundaries, not the logic under test. |
 | Test fixtures | Use deterministic, authorized representative samples and explicit setup/cleanup. |
 | Flaky tests | Control randomness/time/network and quarantine only with a tracked fix. |
 | Load tests | Measure p95/p99 and failure under realistic concurrent input; include cold starts. |
@@ -423,11 +460,11 @@ Select tests by risk. A green suite does not establish production readiness if t
 | Mobile responsiveness | Test narrow viewport, touch targets, orientation, and large text on real devices. |
 | Cross-browser compatibility | Test supported browsers and document unsupported features/fallbacks. |
 | Browser DevTools | Use network, performance, accessibility, and memory panels to reproduce client issues. |
-| Loading states | Show progress and cancellation for long renders; do not imply completion before server result. |
+| Loading states | Show progress and cancellation for long operations; do not imply completion before server confirmation. |
 | Empty states | Explain no data, no results, and permission errors distinctly with the next action. |
 | Error UX and notifications | Give concise, recoverable user messages and keep sensitive diagnostics server-side. |
 | Form validation UX | Validate early enough to help, but let server remain authoritative; preserve entered data. |
-| Optimistic UI updates | Apply only when rollback and conflict behavior are clear; avoid for expensive irreversible renders. |
+| Optimistic UI updates | Apply only when rollback and conflict behavior are clear; avoid for irreversible operations. |
 | Client-side state management | Keep server facts authoritative and local state minimal; clean up uploads/object URLs. |
 | Bundle size | Measure shipped JS/CSS and third-party scripts; set a budget. |
 | Code splitting | Load rare features only when needed, without breaking first interaction. |
