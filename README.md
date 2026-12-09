@@ -1,10 +1,10 @@
 # System Design Checklist
 
-A term-by-term reference for planning, building, reviewing, and operating software systems. It explains **297 checklist entries** across 13 chapters. Each entry defines the concept, explains where it matters, and gives a practical implementation or verification check. Use only the controls relevant to the system and task; this repository does not prescribe a particular architecture or stack.
+A term-by-term reference for planning, building, reviewing, and operating software systems. Its 13 chapters contain more than **40,000 words** explaining **297 checklist entries**. Each entry covers the definition, mechanism, a concrete example or tradeoff, and a practical verification check. Each chapter includes an applied case and links to primary sources. Use the controls relevant to the system and task; this repository does not prescribe a particular architecture or stack.
 
 ## Start here
 
-- [System Design and Software Engineering Guide](System%20Design%20and%20SE%20Guide.md) — chapter index, review method, worked example, and quick-reference tables.
+- [System Design and Software Engineering Guide](System%20Design%20and%20SE%20Guide.md) — study path, final-project paper framework, worked review example, and quick-reference tables.
 - [Agent skill](.agents/skills/system-design-check/SKILL.md) — instructions for an agent to consult the relevant explanations while working.
 
 ## Detailed chapters
@@ -25,6 +25,6 @@ A term-by-term reference for planning, building, reviewing, and operating softwa
 
 ## How to use it
 
-Choose a chapter for the work at hand. Read the relevant term entries, then use the guide's review record to mark each control **verified**, **gap found**, **not verified**, or **not applicable** with evidence. The quick-reference tables are for scanning; the chapters carry the explanations and further reading. The linked standards and vendor documentation are starting points for version-specific decisions.
+For learning, follow the [study path](System%20Design%20and%20SE%20Guide.md#study-path), read each term's explanation, and work through the chapter's applied case. For a project, use the [paper and evidence framework](System%20Design%20and%20SE%20Guide.md#turning-the-reference-into-a-final-project-paper) to connect requirements to design, implementation, tests, results, and limitations. Mark each relevant control **verified**, **gap found**, **not verified**, or **not applicable** with evidence. The quick-reference tables are for scanning; the chapters carry the deeper material.
 
 © 2026 aaliyanahmed1

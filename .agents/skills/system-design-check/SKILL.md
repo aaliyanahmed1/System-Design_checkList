@@ -5,13 +5,14 @@ description: Use the general engineering guide to plan or review system design, 
 
 # System design check
 
-Use [System Design and Software Engineering Guide](../../../System%20Design%20and%20SE%20Guide.md) as a reference while planning, implementing, or reviewing relevant engineering work. Its detailed-chapter index links to individual explanations for every checklist term. Read the relevant chapter entries before using a quick-reference table row. The material is a guide, not a required stack or a claim about any particular project.
+Use [System Design and Software Engineering Guide](../../../System%20Design%20and%20SE%20Guide.md) as a reference while planning, implementing, or reviewing relevant engineering work. Its detailed-chapter index links to individual explanations for every checklist term. Read the definition, mechanism/example, applied case, and source links in the relevant chapter before relying on a quick-reference row. The material is a guide, not a required stack or a claim about any particular project.
 
 ## When to use
 
 - The user requests an architecture, security, API, data, or production-readiness review.
 - A change introduces a new external input, permission boundary, persistent state, third-party dependency, background job, or deployment behavior.
 - The user asks for engineering standards, a checklist, or a test and verification plan.
+- The user is preparing a technical paper or project report and needs to connect requirements, design decisions, implementation, and measured results.
 
 For a narrow edit, read only the relevant guide sections and keep the response proportionate to the requested work.
 
@@ -22,7 +23,7 @@ For a narrow edit, read only the relevant guide sections and keep the response p
 3. **Collect evidence.** Inspect the actual code, configuration, tests, and available operational behavior. A framework capability or a design document alone does not prove a control is active.
 4. **Check normal and failure behavior.** Choose tests for valid input, boundaries, denied access, dependency failure, concurrency, and recovery according to the risk of the change.
 5. **Implement or report.** For requested implementation, make the smallest scoped change and run the available checks. For a review, rank observed gaps by plausible impact and give a concrete verification step for each.
-6. **Summarize accurately.** Separate verified facts, recommendations, and unknowns. State which checks ran, what passed, and what could not be checked. Link to the relevant term explanation when it helps a reader understand a recommendation.
+6. **Summarize accurately.** Separate verified facts, recommendations, and unknowns. State which checks ran, what passed, and what could not be checked. Link to the relevant term explanation when it helps a reader understand a recommendation. For a paper, use the guide's traceability and evaluation framework and cite the primary sources behind claims.
 
 ## Finding format
 

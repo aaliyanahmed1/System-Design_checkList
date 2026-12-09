@@ -20,7 +20,61 @@ A reusable engineering reference for planning, implementing, reviewing, and oper
 12. [Communications and payments](reference/12-commercial.md) — messaging, billing, provider callbacks, and privacy.
 13. [AI and model systems](reference/13-ai-models.md) — evaluation, retrieval, provenance, cost, and prompt injection.
 
-The chapters cover all **297 term entries** in the quick-reference tables, including concepts that recur in more than one context. Their further-reading links point to primary standards and maintainers' documentation. The explanations are paraphrased engineering guidance; product-specific legal or compliance obligations require separate review.
+The chapters cover all **297 term entries** in the quick-reference tables, including concepts that recur in more than one context. Each entry now has a definition, a practical check, and a second explanation of the mechanism, example, or tradeoff. Each chapter ends with an applied case and further reading from primary standards or maintainers' documentation. The explanations are paraphrased engineering guidance; product-specific legal or compliance obligations require separate review.
+
+## Study path
+
+The chapters are designed to be read in different orders depending on the question, rather than memorized as a list of vocabulary.
+
+1. **Foundation:** Read identity, web security, API contracts, and data design. Explain how an external request becomes an authorized, validated, durable change.
+2. **System behavior:** Read reliability, caching, and browser UI. Trace what a user sees when the network is slow, a dependency fails, a message repeats, or a cache is stale.
+3. **Production operation:** Read deployment, observability, Git, and testing. Show how a change is built, verified, released, measured, and recovered.
+4. **Specialized domains:** Read communications/payments or AI only when the project includes those capabilities. Record the provider, legal, data, and evaluation assumptions separately.
+
+For each term, be able to answer five questions in your own words: **What is it? How does it work? When is it useful? What can go wrong? What evidence would show the design works?** The chapter entries and case studies provide examples of those answers. Do not describe a control as implemented without showing the relevant code, configuration, test, or operational result.
+
+## Turning the reference into a final project paper
+
+A final project should make a defensible argument about one concrete system. Use the reference to select relevant controls and explain decisions; including all 297 terms in the paper would obscure the actual design.
+
+| Paper section | What the reader needs to learn | Evidence to include |
+| --- | --- | --- |
+| Abstract and problem | The user problem, proposed system, and measured outcome. | One concise claim supported by the results section. |
+| Context and related work | Existing approaches and the reason this problem remains worth solving. | Primary standards, research, vendor docs, and a comparison of alternatives. |
+| Requirements | Functional behavior and quality targets, with assumptions and exclusions. | Acceptance criteria, data classification, stakeholders, and measurable targets. |
+| Architecture | Components, trust boundaries, data flow, deployment, and failure paths. | Context, sequence, and data diagrams with design rationale. |
+| Data and API design | Data model, state transitions, contracts, and compatibility. | Schema, migrations, example requests/responses, and invariants. |
+| Security and privacy | Threats, assets, identities, permissions, input boundaries, and retention. | Threat model, control mapping, denied-access tests, and data-flow map. |
+| Implementation | Key algorithms and technical choices, including tradeoffs. | Selected code or pseudocode, configuration, and reproducible build instructions. |
+| Evaluation | Whether the system meets its requirements under normal and hard conditions. | Test design, dataset or fixtures, baselines, metrics, failures, and uncertainty. |
+| Operations | Deployment, observability, cost, rollback, and recovery. | CI output, release procedure, dashboards or sample metrics, and a restore drill where applicable. |
+| Discussion and limitations | What the evidence does not establish and which decisions would change at larger scale. | Known failure modes, unverified assumptions, and prioritized next steps. |
+| References | Sources behind definitions, design choices, and claims. | Versioned primary sources formatted to the institution's required citation style. |
+
+Use a traceability table so claims in the paper connect to implementation and results:
+
+| Requirement | Design decision | Implementation evidence | Verification | Result |
+| --- | --- | --- | --- | --- |
+| A user may read only their own record | Server-side object authorization | Policy and query path | Cross-account integration test | Record observed outcome and test run |
+| A repeated submission creates one job | Idempotency key and atomic job record | Endpoint and storage constraint | Concurrent duplicate-request test | Record one job ID and side-effect count |
+
+The examples above are generic, not claims about a particular codebase. Replace every example result with an observed result from the project. When a target is not met, report the shortfall and the conditions under which it occurred.
+
+```mermaid
+flowchart LR
+    R[Requirements and risks] --> D[Design decisions]
+    D --> I[Implementation]
+    I --> V[Verification evidence]
+    V --> E[Evaluation and limitations]
+    E -->|new findings| R
+```
+
+## Using sources responsibly
+
+- Prefer normative standards for protocol meaning, official project documentation for implementation behavior, and peer-reviewed or reproducible research for empirical claims. A tutorial can help learning but should not be the sole support for a critical design claim.
+- Record the source title, publisher, version or publication date, URL, and the specific statement it supports. Check the version against the technology actually used in the project.
+- Paraphrase and cite rather than copying long passages. Distinguish what a standard *requires* from what a chapter *recommends* as an engineering choice.
+- For laws, taxes, payment standards, and provider messaging rules, verify the rules applicable to the jurisdiction and current integration. This guide supplies technical questions, not a legal determination.
 
 ## How to use this guide
 
