@@ -1,14 +1,39 @@
 ---
 name: system-design-check
-description: Consult the general system design and software engineering guide when the user asks for an architecture review, engineering checklist, or best-practice assessment. Do not activate for ordinary coding solely because a term appears in the guide.
+description: Use the general engineering guide to plan or review system design, API and data changes, security controls, reliability, testing, and production readiness. Apply only the sections relevant to the current task; do not trigger solely because a guide term appears in ordinary code.
 ---
 
 # System design check
 
-Read [System Design and Software Engineering Guide](../../../System%20Design%20and%20SE%20Guide.md) for the sections relevant to the current request.
+Use [System Design and Software Engineering Guide](../../../System%20Design%20and%20SE%20Guide.md) as a reference while planning, implementing, or reviewing relevant engineering work. It is a checklist of questions, not a required stack or a claim about any particular project.
 
-- Treat the guide as a checklist, not as a mandate to add every listed technology.
-- Determine applicability from the actual system and task. Do not assume a project name, deployment, or feature set from the guide.
-- When asked to assess a system, separate observed evidence from recommendations and mark anything unverified. Cite the files, tests, or operational checks behind each conclusion.
-- When implementing a change, use only the relevant practices and follow the project's own instructions and the user's scope. Do not expand the task into a general audit unless requested.
-- Keep the guide generic. Put project-specific findings in the requested review or report, not into the guide.
+## When to use
+
+- The user requests an architecture, security, API, data, or production-readiness review.
+- A change introduces a new external input, permission boundary, persistent state, third-party dependency, background job, or deployment behavior.
+- The user asks for engineering standards, a checklist, or a test and verification plan.
+
+For a narrow edit, read only the relevant guide sections and keep the response proportionate to the requested work.
+
+## Procedure
+
+1. **Define scope.** State the operation, users, data, dependencies, and environments affected. Identify assumptions and open questions without inventing system behavior.
+2. **Select controls.** Open the relevant guide sections. Mark controls applicable, not applicable with a reason, or not verified. Do not add technologies merely because they appear in the guide.
+3. **Collect evidence.** Inspect the actual code, configuration, tests, and available operational behavior. A framework capability or a design document alone does not prove a control is active.
+4. **Check normal and failure behavior.** Choose tests for valid input, boundaries, denied access, dependency failure, concurrency, and recovery according to the risk of the change.
+5. **Implement or report.** For requested implementation, make the smallest scoped change and run the available checks. For a review, rank observed gaps by plausible impact and give a concrete verification step for each.
+6. **Summarize accurately.** Separate verified facts, recommendations, and unknowns. State which checks ran, what passed, and what could not be checked.
+
+## Finding format
+
+Use this concise record when a finding needs to be tracked:
+
+| Field | Content |
+| --- | --- |
+| Control and scope | The operation or component affected. |
+| Status | Verified, gap found, not verified, or not applicable. |
+| Evidence | Exact file, configuration, test, or observed behavior. |
+| Impact | The plausible failure and affected users or data. |
+| Action | The smallest corrective step and a way to verify it. |
+
+Keep project-specific findings in the requested review or change summary. Keep the guide and this skill general, and follow the user's scope and the project's own instructions when applying them.

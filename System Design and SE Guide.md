@@ -13,11 +13,31 @@ A reusable engineering reference for planning, implementing, reviewing, and oper
 | --- | --- | --- | --- | --- |
 | Example: input validation | Yes | Request schema and endpoint | Invalid, boundary, and large-payload tests | Close any uncovered case |
 
+### Review method
+
+1. **Set the scope.** Name the change or system boundary, its users, data, dependencies, and deployment environment. Record what is outside the review.
+2. **Choose applicable controls.** Start with the relevant sections below. Mark a control *not applicable* only with a reason; leave unknowns as *not verified*.
+3. **Collect evidence.** Prefer code paths, configuration, test results, deployed behavior, and operational records over framework claims or intentions.
+4. **Test the failure path.** Check invalid input, denied access, dependency failure, concurrency, and recovery where they matter to the change.
+5. **Record decisions.** For each gap, state the impact, proposed action, owner, and verification needed. Avoid assigning a numerical severity without an agreed rubric.
+
+Use this compact review record when reporting a finding:
+
+| Field | What to record |
+| --- | --- |
+| Control and scope | The behavior under review and the affected endpoint, workflow, or component. |
+| Status | Verified, gap found, not verified, or not applicable with a reason. |
+| Evidence | File or configuration path, test result, command output, or observed behavior. |
+| Impact | A plausible failure and who or what it affects. |
+| Action and check | The smallest change that closes the gap and how to confirm it. |
+
 ## Python quality baseline
 
 The [requested Python standard](https://github.com/mateothegreat/codestandards/blob/main/examples/advanced/languages/python/python.md) calls for Python 3.11+, PEP 8, clear naming, small focused functions, explicit exception handling, input validation, no hardcoded secrets, Google-style docstrings, and isolated tests for success, edge, error, and boundary cases. Use performance targets appropriate to the actual workload; the source 30 FPS example is specific to video processing. Preserve existing debugging evidence until a reviewed change replaces it with production-safe logging.
 
 For public Python functions, document purpose and meaningful Args, Returns, Raises, and Example sections. Keep tests deterministic and independent of live services. Use profiling and representative inputs before optimizing.
+
+**Python review checks:** run the formatter, linter, type checker, and relevant tests configured by the repository. Check that public boundaries validate input, exceptions identify the failed operation without exposing secrets, resource cleanup is explicit, and tests cover a normal case, a boundary case, and a failure. Use the project's supported Python version and dependency policy when they differ from the linked reference.
 
 ## Identity, access, and account security
 
@@ -51,6 +71,13 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | CAPTCHA | Use only as an abuse fallback, with accessible alternatives; never as sole security control. |
 | Bot protection | Combine server quotas, reputation, and cost controls; assume IP addresses can be shared or spoofed. |
 
+### Identity review checks
+
+- Draw the path from credential or session to the protected action. Identify where identity is established and where permission is checked; a signed-in user is not automatically allowed to access every object.
+- Test a normal user, a user from another account or tenant, an expired credential, and an unauthenticated request against the same protected operation. Check both API responses and data effects.
+- Review session creation, renewal, logout, reset, and revocation. Confirm privileged changes are attributable to an actor without logging credentials or sensitive payloads.
+- Inspect service accounts and tokens for scope, expiry, storage, and rotation. Check that administrative privileges are not inherited by background jobs or client code unnecessarily.
+
 ## Web and application security
 
 | Term | Best practice |
@@ -80,17 +107,24 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Penetration testing | Use a scoped independent test before handling private data or enterprise traffic; track remediation. |
 | Web application firewall (WAF) | Use edge filtering for common abuse, with app controls as primary protection. |
 | DDoS protection | Use provider edge mitigation, rate limits, request-size limits, and load shedding. |
-| Firewalls and VPCs | Minimize public ingress and egress; isolate model/data services; review egress for URL fetches. |
+| Firewalls and VPCs | Minimize public ingress and egress; isolate application and data services; review egress for URL fetches. |
 | SSH keys | Use managed identity or short-lived credentials; protect and rotate keys where SSH is unavoidable. |
 | Supply-chain attacks | Pin trusted sources, verify artifacts where feasible, review install scripts and model licenses. |
 | License compliance | Inventory code, model weights, datasets, fonts, and third-party assets for commercial use. |
-| Privacy and GDPR | Define lawful basis, retention, deletion/export, processor agreements, and transfer controls for personal photos. |
+| Privacy and GDPR | Define lawful basis, retention, deletion/export, processor agreements, and transfer controls for personal data. |
 | Cookie consent | Ask only where non-essential client storage/tracking is used; honor user choice. |
 | Terms of service and policies | Publish accurate terms, privacy, and acceptable-use rules before public collection. |
 | Data export and deletion requests | Support verified requests across primary storage, caches, logs, and backups. |
 | Spam and abuse prevention | Apply quotas to expensive endpoints, detect patterns, and provide appeal/support path. |
 | Content moderation | Classify/limit user-generated content only where product policy requires it. |
 | Prompt injection | Treat model output and retrieved text as untrusted; restrict tools and validate actions. |
+
+### Security review checks
+
+- List each untrusted entry point: requests, uploads, URLs, provider callbacks, retrieved content, and administrative input. Trace validation through storage, templates, queries, and outbound calls.
+- For a browser session, verify CORS origin rules, cookie attributes, CSRF protection for state changes, and output encoding. CORS controls browser access to responses; it does not authorize a user.
+- For URL fetching and uploads, test redirects, private addresses, oversized or malformed content, decompression, timeouts, and cleanup. Limit work before parsing expensive content.
+- Check that secrets are supplied outside source control, error responses reveal no internal details, and logs omit credentials and unnecessary personal data. Confirm dependency and license checks cover shipped artifacts.
 
 ## API and HTTP contracts
 
@@ -119,8 +153,15 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Third-party API limits | Set timeouts, quotas, retry budgets, and graceful failure per provider. |
 | Webhooks | Verify signature/timestamp, dedupe delivery, return quickly, and queue durable work. |
 | HTTP caching headers | State `Cache-Control`, `ETag`, and privacy rules per resource; never cache user data publicly. |
-| CDN | Serve immutable public assets at edge with versioned names; do not cache private renders. |
+| CDN | Serve immutable public assets at edge with versioned names; do not cache private user data. |
 | DNS | Manage records declaratively and monitor resolution/certificate renewal. |
+
+### API contract review checks
+
+- For each endpoint, document who may call it, accepted content types and sizes, request schema, successful response, error shape, limits, and compatibility expectations.
+- Return `401` when authentication is needed, `403` when an authenticated caller lacks permission, `404` for a missing resource, `409` for a state conflict, `413` for an oversized request, and `429` for a rate limit. Use a documented concealment policy if a forbidden resource must appear missing.
+- Keep public errors stable and safe: an application code, a short message, and a request ID are usually enough. Log internal context against the ID without sending stack traces or sensitive values to the caller.
+- Test malformed input, repeated writes, concurrent writes, and a failed dependency. For webhooks, verify authenticity before side effects, then acknowledge only after durable acceptance.
 
 ## Reliability, asynchronous work, and distributed systems
 
@@ -131,12 +172,12 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Exponential backoff | Add jitter and cap total delay; honor `Retry-After`. |
 | Idempotency | Use a client key or content digest and atomically store result/state for repeatable writes. |
 | Circuit breakers | Open on repeated provider failures; use half-open probes; separate from budget caps. |
-| Graceful degradation and fallbacks | Define lower-quality modes and surface them honestly; never report a fallback as the primary model. |
-| Back pressure | Bound concurrent inference, queues, memory, and admission; reject early when saturated. |
+| Graceful degradation and fallbacks | Define reduced-capability modes and surface them honestly; never report a fallback as the primary service. |
+| Back pressure | Bound concurrent work, queues, memory, and admission; reject early when saturated. |
 | Throttling | Enforce quotas atomically in shared storage at an identified trust boundary. |
 | Debouncing | Coalesce rapid client edits before sending expensive renders; preserve latest value. |
 | Message queues | Use durable queue for long-running tasks, retries, and dead-letter handling. |
-| Background jobs | Run long inference outside the request when latency/deployment budgets require it. |
+| Background jobs | Run long work outside the request when latency/deployment budgets require it. |
 | Cron jobs | Make scheduled tasks idempotent, monitored, and timezone-explicit. |
 | Event-driven architecture | Publish durable events for state changes that independent consumers need. |
 | Pub/Sub | Specify ordering, replay, authorization, and consumer lag before using it. |
@@ -145,15 +186,22 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Distributed locks | Use only for cross-worker exclusivity with fencing/expiry; prefer database constraints. |
 | Eventual consistency | State which reads may lag and design reconciliation/status states. |
 | Race conditions | Make check-and-write atomic; test concurrent requests and process boundaries. |
-| Concurrency | Bound CPU/GPU work and isolate per-request state; measure contention. |
+| Concurrency | Bound expensive work and isolate per-request state; measure contention. |
 | `async`/`await` | Await network I/O; move CPU-bound work off event loop; bound executor use. |
-| Event loop | Keep blocking model inference and file/network calls off the event loop. |
-| Blocking vs. non-blocking I/O | Choose intentionally; do not label synchronous inference as async merely because endpoint is async. |
+| Event loop | Keep blocking CPU, file, and network calls off the event loop. |
+| Blocking vs. non-blocking I/O | Choose intentionally; an async endpoint does not make blocking work non-blocking. |
 | Streaming large files | Stream/chunk with size and cancellation limits; avoid full memory copies. |
 | Batch processing | Set batch size by memory/latency measurements and support partial failure. |
 | Microservices | Split only around independently scaling, owned boundaries; budget network/ops cost. |
 | Monolith | Keep modules cohesive and contracts explicit; split only when pressure is measured. |
 | Service discovery | Use platform-native service identity/discovery for multiple services. |
+
+### Reliability review checks
+
+- Assign an end-to-end deadline to a user operation, then budget time for each dependency. A retry must fit inside the deadline and have a reason to believe the failure is transient.
+- For every repeated or retried mutation, identify the idempotency key and the atomic record that prevents duplicate effects. Test duplicate delivery and concurrent retries.
+- Define queue limits, retry count, dead-letter handling, cancellation, and what users see while work is pending. Test a worker crash after the side effect but before acknowledgement.
+- Decide what happens when a dependency is slow or unavailable: fail fast, queue, serve stale data, or use a documented fallback. Measure overload behavior rather than assuming scaling will absorb it.
 
 ## Data stores, schemas, and query performance
 
@@ -182,7 +230,7 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Read replicas | Use only for read-heavy data that tolerates replication lag. |
 | Full-text search | Use database search for small corpora; add a search engine only when justified. |
 | Key-value stores / Redis | Use for bounded cache, shared quota, and ephemeral state; define TTL and eviction. |
-| Object storage | Store large images/renders with access policy, lifecycle, and deletion rules. |
+| Object storage | Store large files with access policy, lifecycle, and deletion rules. |
 | Presigned URLs | Scope method, object, content type, and short expiry; verify ownership before issuing. |
 | Seed data | Keep deterministic test/dev fixtures separate from production customer data. |
 | Data migration scripts | Make migrations idempotent and reversible where feasible; test on production-shaped data. |
@@ -193,13 +241,20 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Testing backup restores | Restore into isolated environment on a schedule and check data/app integrity. |
 | Data retention policies | Set duration and deletion path for uploads, caches, logs, and backups. |
 
+### Data review checks
+
+- Start from real reads and writes. Record ownership, expected volume, consistency needs, and transaction boundaries before choosing a store or index.
+- Enforce uniqueness and relationships in the database where possible. Test two concurrent writers, deletion behavior, and authorization on reads as well as writes.
+- Inspect query plans with representative data and verify that list endpoints have bounded results. Compare performance before and after adding an index because indexes also increase write and storage cost.
+- For schema changes, check the old and new application versions against both schema states. Rehearse backfill and rollback, then verify a restore from backup in an isolated environment.
+
 ## Caching, media, and network delivery
 
 | Term | Best practice |
 | --- | --- |
 | Cache invalidation | Tie invalidation to changed inputs/model versions and define ownership and freshness. |
 | TTLs | Expire short-lived data predictably; set a maximum size and document stale behavior. |
-| HTTP caching | Use private/public directives intentionally; avoid caching user-specific renders at shared edges. |
+| HTTP caching | Use private/public directives intentionally; avoid caching user-specific content at shared edges. |
 | Image optimization | Resize only within product quality bounds; cap pixels and format, test perceptual quality. |
 | Video streaming | Use adaptive segments, range requests, and storage/CDN policy for actual video products. |
 | Compression (gzip/Brotli) | Enable at edge for text/JSON; avoid recompressing already compressed images. |
@@ -210,6 +265,12 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | API gateways | Centralize edge auth, quota, size limits, and routing only when multi-service needs justify it. |
 | DNS | Manage records and certificate validation with change review and monitoring. |
 | HTTP/TLS termination | Verify redirect and client IP provenance end to end through ingress. |
+
+### Cache and delivery review checks
+
+- Define each cache key from every input that can change the result, including authorization scope and version. State its freshness promise, TTL, eviction limit, and invalidation trigger.
+- Test a user-specific response through the actual browser, proxy, and CDN path to ensure shared caches do not expose it. Check `Cache-Control` and `Vary` behavior.
+- Measure both first and repeat requests. Account for cold starts, compression, transfer size, and origin load before adding an edge or serverless component.
 
 ## Deployment, scalability, and operations
 
@@ -238,14 +299,21 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Service-level objectives (SLOs) | Define measurable latency, error, and availability targets for actual user journeys. |
 | Service-level agreements (SLAs) | Contract only to metrics already supported by monitored SLOs and incident process. |
 | Health checks | Separate liveness from readiness and test dependencies without costly model work. |
-| Graceful shutdown | Stop admitting work, finish/cancel bounded inference, release GPU/state, then exit. |
+| Graceful shutdown | Stop admitting work, finish or cancel bounded jobs, release resources, then exit. |
 | Disaster recovery | Define RPO/RTO, backups, rebuild steps, and rehearse restore. |
 | Incident response | Define severity, owner, containment, communications, and evidence preservation. |
 | On-call | Assign rotation and escalation only when a production SLA exists; make alerts actionable. |
 | Runbook | Document deploy, restart, rollback, quota reset, model failure, and security response. |
 | Status page | Publish externally observable incidents if customers depend on the service. |
 | Postmortems | Write blameless timeline, impact, causes, and tracked prevention after incidents. |
-| Cost monitoring | Track GPU/CPU minutes, egress, model/API usage, and per-render cost; alert before budget limit. |
+| Cost monitoring | Track compute, egress, storage, and provider usage per operation; alert before budget limits. |
+
+### Release and operations review checks
+
+- Make a release traceable from source commit to build artifact to deployed revision. Verify environment-specific configuration without printing secret values.
+- Rehearse the actual migration and rollback sequence in staging. A code rollback cannot safely undo a destructive schema migration unless that path was designed and tested.
+- Define readiness, liveness, and graceful termination for the runtime. Test a failed dependency and a shutdown while work is in progress.
+- Write the operational path for an incident: detection, owner, containment, customer impact, recovery, and follow-up. Verify backup restore and recovery objectives with a timed exercise where required.
 
 ## Observability and performance engineering
 
@@ -256,25 +324,32 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Log levels | Use debug/info/warn/error consistently; keep routine traffic out of error level. |
 | PII in logs | Redact uploads, URLs containing tokens, IPs as required, and user content; never log secret values. |
 | Log retention | Set retention/access policy to privacy and incident needs; expire logs automatically. |
-| Correlation IDs | Carry request/trace ID through API, model stages, and provider calls; return safe ID on errors. |
-| Metrics | Export request count/error/latency, queue, saturation, model fallback, and GPU memory metrics. |
-| Dashboards | Display SLO burn, latency percentiles, errors, cost, model quality, and resource saturation. |
-| Monitoring | Check service and model behavior from outside process; alert on measured symptoms. |
+| Correlation IDs | Carry request/trace ID through API, worker stages, and provider calls; return safe ID on errors. |
+| Metrics | Export request count/error/latency, queue, saturation, fallback, and resource metrics. |
+| Dashboards | Display SLO burn, latency percentiles, errors, cost, product quality, and resource saturation. |
+| Monitoring | Check service and critical behavior from outside process; alert on measured symptoms. |
 | Uptime monitoring | Probe public readiness from outside region and alert on sustained failures. |
 | Alerting | Page on actionable SLO/availability events; route warnings to lower urgency. |
 | Distributed tracing | Propagate trace context across API, workers, model services, and storage when distributed. |
 | Error tracking | Capture exceptions with redaction, grouping, release, and request ID. |
 | Observability | Connect logs, metrics, traces, and release identity to user impact. |
 | Debugging | Reproduce with a minimal safe case and inspect the exact failing stage before changing code. |
-| Profiling | Measure wall time, CPU, memory, VRAM, and allocation on representative images. |
-| Memory leaks | Run sustained-load tests and watch process/VRAM growth; bound caches and unload resources. |
-| Performance budgets | Set separate cold/warm latency, image-size, VRAM, response-size, and accuracy budgets. |
-| Load testing | Test realistic images, concurrency, adversarial sizes, and saturation/failure modes. |
+| Profiling | Measure wall time, CPU, memory, and allocations on representative workloads; include accelerator memory when used. |
+| Memory leaks | Run sustained-load tests and watch process and accelerator memory growth; bound caches and unload resources. |
+| Performance budgets | Set separate cold/warm latency, input-size, memory, response-size, and quality budgets. |
+| Load testing | Test realistic inputs, concurrency, adversarial sizes, and saturation/failure modes. |
 | Time zones | Store UTC timestamps and render in user locale; document billing/window boundaries. |
 | Character encoding | Use UTF-8 for text/JSON; specify encoding on file I/O. |
 | ISO 8601 timestamps | Emit timezone-aware ISO 8601 values at API boundaries; avoid locale strings. |
 | Floating-point errors | Use tolerance for CV metrics and deterministic rounding at boundaries; never use float for money. |
 | Money handling | Use integer minor units or decimal arithmetic, immutable ledger, and explicit currency. |
+
+### Observability review checks
+
+- Choose a few user journeys and define their success, latency, and failure measures. Compare service metrics with what users actually experience.
+- Put request or trace IDs on logs and errors, and carry them across asynchronous work. Keep high-cardinality values and personal data out of metric labels.
+- Set alerts on sustained user impact or error-budget burn, with an owner and runbook. A dashboard without an action path is insufficient for incident response.
+- Benchmark with representative input size and concurrency. Record p50, p95, p99, cold-start behavior, and resource use before claiming a performance improvement.
 
 ## Git, code quality, and release discipline
 
@@ -301,6 +376,12 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Pre-commit hooks | Run fast formatting/lint/secrets checks locally, with CI as authority. |
 | Configuration drift | Compare declared and deployed config; version env schema and keep secrets out of docs. |
 
+### Change review checks
+
+- Keep the diff tied to the requested behavior. Explain user impact, migration and rollback steps, and any security or operations changes in the review description.
+- Run the repository's required formatter, linter, type checker, tests, and secret scan. Record any unavailable check rather than reporting it as passed.
+- Inspect the final diff after resolving conflicts. Verify generated files, dependency lockfiles, and configuration changes are intentional and reproducible.
+
 ## Testing and security verification
 
 | Term | Best practice |
@@ -308,19 +389,31 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Automated testing | Test new logic with repeatable, isolated fixtures and CI execution. |
 | Unit tests | Exercise pure logic, boundaries, and failures without network/GPU side effects. |
 | Integration tests | Test API/storage/provider contracts with controlled dependencies and realistic errors. |
-| End-to-end tests | Cover a user upload-to-render journey in a production-like environment. |
+| End-to-end tests | Cover a critical user journey in a production-like environment. |
 | Smoke tests | Run a small post-deploy check on health, render, and failure response. |
 | Regression testing | Add a test that fails before each bug fix and passes after. |
 | Test-driven development (TDD) | Specify observable behavior before implementation where it clarifies design. |
 | Code coverage | Measure meaningful branches and high-risk paths; do not treat percentage as quality. |
 | Mocking | Mock external clocks/network/GPU boundaries, not the logic under test. |
-| Test fixtures | Use deterministic licensed sample images and explicit setup/cleanup. |
+| Test fixtures | Use deterministic, authorized representative samples and explicit setup/cleanup. |
 | Flaky tests | Control randomness/time/network and quarantine only with a tracked fix. |
 | Load tests | Measure p95/p99 and failure under realistic concurrent input; include cold starts. |
 | Security scanning | Run secret, dependency, container, and code scans in CI; triage findings. |
 | SAST | Use static analysis for injection, unsafe deserialization, secrets, and dangerous calls. |
 | DAST | Exercise a staging API with bounded authenticated tests, including SSRF and upload abuse. |
 | Penetration tests | Scope independent review before enterprise launch; retest fixes. |
+
+### Verification plan
+
+| Change or risk | Minimum useful evidence |
+| --- | --- |
+| New business rule | A passing normal case, a boundary case, and a rejected or failure case. |
+| Fixed defect | A regression test that fails on the old behavior and passes after the fix. |
+| External integration | Contract test plus timeout, invalid response, retry, and duplicate-delivery checks as applicable. |
+| Data or authorization change | Cross-account access checks, concurrent write behavior, and migration compatibility. |
+| Deployment change | Staging rollout, health check, rollback rehearsal, and post-deploy smoke check. |
+
+Select tests by risk. A green suite does not establish production readiness if the deployed configuration, data volume, or failure mode differs from the test environment.
 
 ## Browser UI, accessibility, and product behavior
 
@@ -354,6 +447,12 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Mobile app versioning | Maintain API compatibility window and release notes for installed app clients. |
 | Forced updates | Reserve for critical security/contract breaks; provide migration path and notice. |
 
+### User interface review checks
+
+- Complete the primary flow with keyboard only, then inspect focus order, visible focus, labels, error announcement, and screen-reader output where applicable.
+- Test narrow and wide screens, large text, reduced motion, slow network, and a failed request. Confirm loading and error states tell the user what to do next.
+- Measure real-user performance where available and check the initial page, interaction, and layout stability on representative devices. Optimize the measured bottleneck.
+
 ## Communications, payments, and commercial operations
 
 | Term | Best practice |
@@ -366,7 +465,13 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Refunds and chargebacks | Record immutable reversals and reconcile with payment provider; define support policy. |
 | PCI compliance | Scope the card-data environment with a qualified assessor and current PCI DSS; prefer hosted checkout. |
 | Sales tax/VAT | Determine nexus/place-of-supply and invoice obligations with qualified tax advice; keep rates/version evidence. |
-| Customer data privacy | Identify controllers/processors, consent/legal basis, retention, deletion, and transfer terms before storing private images. |
+| Customer data privacy | Identify controllers/processors, consent/legal basis, retention, deletion, and transfer terms before storing personal data. |
+
+### External provider review checks
+
+- Treat provider callbacks as untrusted: authenticate the message, bound its size, deduplicate by provider event ID, and reconcile state with the provider's authoritative record.
+- Distinguish a user's consent, a provider's delivery attempt, and confirmed delivery. Keep regional and product-specific requirements in the applicable legal or provider review.
+- For money movement, use provider-hosted sensitive-data entry, immutable transaction records, explicit currency, and a reconciliation process before declaring a payment complete.
 
 ## AI, model, and retrieval systems
 
@@ -378,8 +483,15 @@ For public Python functions, document purpose and meaningful Args, Returns, Rais
 | Vector database | Choose only when semantic retrieval is needed; enforce tenant filters and deletion. |
 | Prompt injection | Isolate untrusted text from tool authority, allowlist tools, and validate every side effect. |
 | Model provenance | Record model/checkpoint/version/license and output backend so fallbacks are visible. |
-| Ground-truth evaluation | Use licensed, representative images and separately labeled masks/measurements; avoid test-set leakage. |
-| Model quality gates | Define accuracy by hard cases and measure speed/VRAM on target hardware before release. |
+| Ground-truth evaluation | Use authorized, representative labeled examples and an independent review process; avoid test-set leakage. |
+| Model quality gates | Define task-specific quality by hard cases and measure latency, cost, and resource use on target infrastructure before release. |
+
+### AI system review checks
+
+- Define the task, allowed inputs, expected outputs, prohibited actions, and an evaluation set that reflects real use. Keep evaluation data separate from training and tuning data.
+- Measure quality by important failure categories as well as an aggregate score. Record model version, prompt or configuration version, data provenance, and fallback behavior for each evaluation.
+- Treat retrieved text, user content, and model output as untrusted. Put authorization and validation at the tool boundary, and require human review for consequential actions when appropriate.
+- Test latency, cost, privacy, deletion, and provider outage behavior on the intended deployment path. Re-run quality checks when models, prompts, data, or retrieval settings change.
 
 ## References
 
